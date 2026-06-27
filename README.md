@@ -1,5 +1,7 @@
 # pokemodeling
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 ポケモン本編シリーズの仕様を題材に、生成AIに仕様モデルを書かせる/書かせないで成果物がどう変わるかを比較する実験。`spec/` の自然言語仕様を共通入力とし、世代を追ってドメインモデルを育てさせる。
 
 ## 比較実験
@@ -13,7 +15,7 @@
 
 共通の方式: 各実験は専用の git ルート（`git init` 済み）。**1本の進化するコードベースを世代ごとにその場で修正**し、**1 世代 = 1 commit** で履歴化する。破壊的変更・ドリフト・技術的負債が単一の履歴に積み上がる様子を `git log` / `git diff` で観測する。
 
-設計の規律は「仕様モデルを書く」工程にだけ与える（`experiments/with-spec-model/model/DISCIPLINE.md`。凝集・スタンプ結合の排除・全域性・型の粒度などを、それ単体で読める形にまとめたもの）。実装工程と without 側には設計指示を入れない。これにより変える変数は「規律よく書かれた仕様モデルを挟むか否か」に保たれる。
+設計の規律は「仕様モデルを書く」工程にだけ与える（`results/with-spec-model/model/DISCIPLINE.md`。凝集・スタンプ結合の排除・全域性・型の粒度などを、それ単体で読める形にまとめたもの）。実装工程と without 側には設計指示を入れない。これにより変える変数は「規律よく書かれた仕様モデルを挟むか否か」に保たれる。
 
 ## 比較結果
 
@@ -46,17 +48,19 @@
 
 なおどちらも作り込み切れていない点もある。能力値の6項目（HP/攻撃/防御/素早さ/特攻/特防）が、種族値・個体値・努力値・ランク変化の4箇所に同じ並びで繰り返し書かれていて、共通の小さな型にまとめられていない。with の金・銀で書き換えが 0 でなく 16 行残ったのはこのため。ここをまとめれば変更コストはさらに下がる余地がある。
 
-詳しい設計判断は各実験の `src/NOTES.md`、仕様モデルを書くときの規律は `experiments/with-spec-model/model/DISCIPLINE.md` を参照。
+詳しい設計判断は各実験の `results/*/src/NOTES.md`、仕様モデルを書くときの規律は `results/with-spec-model/model/DISCIPLINE.md` を参照。
 
 ## 構成
 
 ```
 spec/                         # 共通入力（自然言語仕様。00_base + 各世代）
 GENERATING.md                 # 生成手順（両実験のフローとプロンプト雛形）
-experiments/
-  without-spec-model/         # 仕様 → 直接実装（git ルート）
-  with-spec-model/            # 仕様 → 仕様モデル(model/spec-model.dsl) → 実装（git ルート）
-docs/experiment/              # 過去ランの記録
+results/                      # 各実験の成果物スナップショット（このリポジトリの版管理対象）
+  with-spec-model/            #   src/ と model/（DISCIPLINE.md・spec-model.dsl）
+  without-spec-model/         #   src/
+experiments/                  # 実行用の作業コピー。各々独立した git リポジトリで、このリポジトリでは追跡しない
+  without-spec-model/         #   仕様 → 直接実装（pnpm はここで動かす。世代ごとの履歴を持つ）
+  with-spec-model/            #   仕様 → 仕様モデル(model/spec-model.dsl) → 実装
 ```
 
 ## 各実験の実行
@@ -70,3 +74,7 @@ pnpm check                          # tsc --noEmit + vitest run
 ## 生成手順
 
 Claude Code に `spec/0X_*.md` を1世代ずつ読ませて生成する。手順とプロンプト雛形は [GENERATING.md](./GENERATING.md) を参照。
+
+## ライセンス
+
+MIT License. 詳細は [LICENSE](./LICENSE) を参照。
